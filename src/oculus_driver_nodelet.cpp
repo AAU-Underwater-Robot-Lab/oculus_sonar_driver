@@ -19,6 +19,7 @@ using liboculus::SimplePingResultV2;
 
 OculusDriver::OculusDriver()
     : Nodelet(),
+      log_worker_("oculus_nodelet"),
       io_srv_(),
       data_rx_(io_srv_.context()),
       status_rx_(io_srv_.context()),
@@ -31,27 +32,27 @@ OculusDriver::~OculusDriver() {
 }
 
 void OculusDriver::onInit() {
-  ros::NodeHandle n_(getMTNodeHandle());
-  ros::NodeHandle pn_(getMTPrivateNodeHandle());
+  ros::NodeHandle nh(getMTNodeHandle());
+  ros::NodeHandle pnh(getMTPrivateNodeHandle());
 
-  NODELET_DEBUG_STREAM("Advertising topics in namespace " << n_.getNamespace());
-  NODELET_DEBUG_STREAM("Private namespace would be:" << pn_.getNamespace());
+  NODELET_DEBUG_STREAM("Advertising topics in namespace " << nh.getNamespace());
+  NODELET_DEBUG_STREAM("Private namespace would be:" << pnh.getNamespace());
 
-  imaging_sonar_pub_ = n_.advertise<marine_acoustic_msgs::ProjectedSonarImage>(
+  imaging_sonar_pub_ = nh.advertise<marine_acoustic_msgs::ProjectedSonarImage>(
       "sonar_image", 10);
-  oculus_meta_pub_ = n_.advertise<blueprint_oculus_msgs::OculusMetadata>(
+  oculus_meta_pub_ = nh.advertise<blueprint_oculus_msgs::OculusMetadata>(
       "oculus_metadata", 10);
 
   oculus_simple_ping_result_pub_ =
-      n_.advertise<blueprint_oculus_msgs::OculusSimplePingResultMsg>(
+      nh.advertise<blueprint_oculus_msgs::OculusSimplePingResultMsg>(
           "oculus_simple_ping_result", 10);
 
-  raw_data_pub_ = n_.advertise<apl_msgs::RawData>("raw_data", 100);
+  raw_data_pub_ = nh.advertise<apl_msgs::RawData>("raw_data", 100);
 
-  pn_.getParam("ip_address", ip_address_);
-  pn_.getParam("frame_id", frame_id_);
+  pnh.getParam("ip_address", ip_address_);
+  pnh.getParam("frame_id", frame_id_);
   NODELET_INFO_STREAM("Publishing data with frame = " << frame_id_);
-  NODELET_INFO_STREAM("Will try to connect to sonar at: " << ip_address_);
+  // NODELET_INFO_STREAM("Will try to connect to sonar at: " << ip_address_);
 
   data_rx_.setRawPublisher(raw_data_pub_);
 
@@ -68,6 +69,27 @@ void OculusDriver::onInit() {
   data_rx_.setOnConnectCallback(
       [&]() { data_rx_.sendSimpleFireMessage(sonar_config_); });
 
+  const int retry_standoff = 10;  // seconds
+
+  data_rx_.setOnDisconnectCallback([&]() {
+    if (ip_address_ != "auto") {
+      // Run a one-shot
+      NODELET_DEBUG_STREAM("Disconnected, attempting reconnect in "
+                           << retry_standoff << " seconds");
+      retry_connect_timer_ =
+          nh.createTimer(ros::Duration(retry_standoff),
+                         boost::bind(&OculusDriver::retryConnectCallback, this,
+                                     boost::placeholders::_1),
+                         true);
+    }
+  });
+
+  data_rx_.setOnTimeoutCallback([&]() {
+    NODELET_DEBUG_STREAM("Disconnected!");
+    // This will cause OnDisconnectCallback to be called...
+    data_rx_.disconnect();
+  });
+
   // It is not necessary to load any of the parameters controlled by
   // dynamic reconfigure, since dynamic reconfigure will read them from
   // the launch file and immediately publish an update message at launch.
@@ -77,7 +99,9 @@ void OculusDriver::onInit() {
     status_rx_.setCallback(
         [&](const liboculus::SonarStatus &status, bool is_valid) {
           if (!is_valid || data_rx_.isConnected()) return;
-          NODELET_WARN_STREAM("Auto-detected IP:" << status.ipAddr());
+          NODELET_WARN_STREAM("Auto-detected sonar at IP "
+                              << status.ipAddr() << ", attempting to connect");
+
           data_rx_.connect(status.ipAddr());
         });
   } else {
@@ -87,11 +111,16 @@ void OculusDriver::onInit() {
 
   io_srv_.start();
 
-  reconfigure_server_.reset(new ReconfigureServer(pn_));
+  reconfigure_server_.reset(new ReconfigureServer(pnh));
   reconfigure_server_->setCallback(
       boost::bind(&OculusDriver::configCallback, this, _1, _2));
 }
 
+void OculusDriver::retryConnectCallback(const ros::TimerEvent &) {
+  if (ip_address_ != "auto") {
+    data_rx_.connect(ip_address_);
+  }
+}
 // Updates sonar parameters
 void OculusDriver::configCallback(
     const oculus_sonar_driver::OculusSonarConfig &config, uint32_t level) {
