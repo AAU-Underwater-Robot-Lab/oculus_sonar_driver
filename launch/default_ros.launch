@@ -30,7 +30,6 @@
   <arg name="manager" default="/$(arg root)/nodelet_manager" />
 
   <!--  launch-prefix="gdb -ex run args" -->
-  <group ns="$(arg root)">
     <node pkg="nodelet" type="nodelet" name="nodelet_manager"  args="manager" output="screen"/>
 
     <node pkg="nodelet" type="nodelet" name="oculus_sonar_driver"
@@ -74,7 +73,5 @@
           <remap from="sonar_image" to="/$(arg root)/postprocess/sonar_image"/>
       </node>
     </group>
-
-  </group>
 
 </launch>

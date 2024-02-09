@@ -69,18 +69,18 @@ void OculusDriver::onInit() {
   data_rx_.setOnConnectCallback(
       [&]() { data_rx_.sendSimpleFireMessage(sonar_config_); });
 
-  const int retry_standoff = 10;  // seconds
-
   data_rx_.setOnDisconnectCallback([&]() {
     if (ip_address_ != "auto") {
+      const int retry_standoff = 10;  // seconds
+
       // Run a one-shot
       NODELET_DEBUG_STREAM("Disconnected, attempting reconnect in "
                            << retry_standoff << " seconds");
-      retry_connect_timer_ =
-          nh.createTimer(ros::Duration(retry_standoff),
-                         boost::bind(&OculusDriver::retryConnectCallback, this,
-                                     boost::placeholders::_1),
-                         true);
+      retry_connect_timer_ = getMTNodeHandle().createTimer(
+          ros::Duration(retry_standoff),
+          boost::bind(&OculusDriver::retryConnectCallback, this,
+                      boost::placeholders::_1),
+          true);
     }
   });
 
