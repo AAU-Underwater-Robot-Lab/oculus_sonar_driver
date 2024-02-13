@@ -10,6 +10,8 @@
 #include <sstream>
 #include <string>
 
+#include "g3log_ros/ROSLogSink.h"
+#include "g3log_ros/g3logger.h"
 #include "nodelet/nodelet.h"
 #include "ros/ros.h"
 #include "std_msgs/String.h"
@@ -75,6 +77,11 @@ class OculusDriver : public nodelet::Nodelet {
  private:
   // Set up all ROS interfaces and start the sonarClient
   void onInit() override;
+
+  void retryConnectCallback(const ros::TimerEvent &);
+  ros::Timer retry_connect_timer_;
+
+  libg3logger::G3Logger<ROSLogSink> log_worker_;
 
   liboculus::IoServiceThread io_srv_;
   PublishingDataRx data_rx_;

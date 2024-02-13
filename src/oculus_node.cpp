@@ -9,8 +9,6 @@
 int main(int argc, char **argv) {
   ros::init(argc, argv, "oculus");
 
-  libg3logger::G3Logger<ROSLogSink> log_worker("oculus_node");
-
   nodelet::Loader nodelet(true);
   nodelet::M_string remap(ros::names::getRemappings());
   nodelet::V_string nargv;
