@@ -4,6 +4,7 @@
 #include "oculus_sonar_driver/reprocess_oculus_raw_data.h"
 
 #include <memory>
+#include <string>
 
 #include "liboculus/Constants.h"
 #include "liboculus/MessageHeader.h"

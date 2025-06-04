@@ -23,7 +23,7 @@ OculusDriver::OculusDriver()
       data_rx_(io_srv_.context()),
       status_rx_(io_srv_.context()),
       sonar_config_(),
-      reconfigure_server_() {}
+      reconfigure_server_() {}  // NOLINT [whitespace/indent_namespace]
 
 OculusDriver::~OculusDriver() {
   io_srv_.stop();
