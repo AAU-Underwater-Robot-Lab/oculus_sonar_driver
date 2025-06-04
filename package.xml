@@ -1,12 +1,13 @@
 <?xml version="1.0"?>
 <package format="2">
   <name>oculus_sonar_driver</name>
-  <version>0.0.1</version>
-  <description>ROS Package to interface with a Blueprint Subsea Oculus imaging sonar</description>
+  <version>0.0.2</version>
+  <description>ROS1 Package to interface with a Blueprint Subsea Oculus imaging sonar</description>
 
+  <author email="amarburg@uw.edu">A. Marburg</author>
   <maintainer email="amarburg@uw.edu">A. Marburg</maintainer>
-  <license>BSD
-  </license>
+
+  <license>BSD 3-Clause</license>
 
   <!-- ROS build reqs -->
   <buildtool_depend>catkin</buildtool_depend>

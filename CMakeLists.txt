@@ -1,8 +1,9 @@
 cmake_minimum_required(VERSION 3.0.2)
 project(oculus_sonar_driver)
 
-## Compile as C++11, supported in ROS Kinetic and newer
-add_compile_options(-std=c++14)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_compile_options(-std=c++17)
 
 set(OpenCV_DIR /usr/share/OpenCV/)
 
@@ -25,25 +26,23 @@ generate_dynamic_reconfigure_options(
   cfg/OculusSonar.cfg
 )
 
-## Compile as C++14, supported in ROS Kinetic and newer
-add_compile_options(-std=c++14)
-
 catkin_package(
   INCLUDE_DIRS include
   CATKIN_DEPENDS liboculus g3log_ros image_transport
 )
 
 include_directories(
-  ${OpenCV_INCLUDE_DIRS}
   include/
+  ${OpenCV_INCLUDE_DIRS}
   ${catkin_INCLUDE_DIRS}
 )
-
 
 add_library(oculus_driver_nodelet
             src/oculus_driver_nodelet.cpp
             src/reprocess_oculus_raw_data.cpp)
-target_link_libraries(oculus_driver_nodelet ${catkin_LIBRARIES})
+target_link_libraries(oculus_driver_nodelet
+          ${catkin_LIBRARIES})
+
 class_loader_hide_library_symbols(oculus_driver_nodelet)
 
 ####
@@ -78,6 +77,7 @@ install(TARGETS oculus_driver_nodelet
 
 install( DIRECTORY launch/
          DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/launch )
+
 install( DIRECTORY rqt_config/
          DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}/rqt_config )
 
