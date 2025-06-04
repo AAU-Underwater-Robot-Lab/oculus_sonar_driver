@@ -10,7 +10,6 @@ set(OpenCV_DIR /usr/share/OpenCV/)
 # Standard dependencies
 find_package(catkin REQUIRED COMPONENTS
   marine_acoustic_msgs
-  cmake_modules
   dynamic_reconfigure
   g3log_ros
   blueprint_oculus_msgs
