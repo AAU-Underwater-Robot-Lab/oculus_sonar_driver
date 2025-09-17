@@ -4,9 +4,9 @@
 
 #pragma once
 
+#include <memory>
 #include <rclcpp/rclcpp.hpp>
 #include <std_msgs/msg/string.hpp>
-#include <memory>
 #include <string>
 
 #include "liboculus/IoServiceThread.h"
@@ -22,13 +22,12 @@
 namespace oculus_sonar_driver {
 
 class OculusDriver : public rclcpp::Node {
- public:
-  OculusDriver(const rclcpp::NodeOptions & options = rclcpp::NodeOptions());
+public:
+  OculusDriver(const rclcpp::NodeOptions &options = rclcpp::NodeOptions());
   virtual ~OculusDriver();
 
   // Translate SimplePingResult to SonarImage and publish
-  template <typename Ping_t>
-  void pingCallback(const Ping_t &ping) {
+  template <typename Ping_t> void pingCallback(const Ping_t &ping) {
     // Publish message parsed into the image format
     marine_acoustic_msgs::msg::ProjectedSonarImage sonar_msg =
         pingToSonarImage(ping);
@@ -39,20 +38,23 @@ class OculusDriver : public rclcpp::Node {
   }
 
   // Update configuration based on parameter change
-  rcl_interfaces::msg::SetParametersResult configCallback(const std::vector<rclcpp::Parameter> &parameters);
+  rcl_interfaces::msg::SetParametersResult
+  configCallback(const std::vector<rclcpp::Parameter> &parameters);
 
- private:
+private:
   void setupPublishers();
   void setupParameters();
 
   // Use correct type for parameter callback handle
-  std::shared_ptr<rclcpp::node_interfaces::OnSetParametersCallbackHandle> param_callback_handle_;
+  std::shared_ptr<rclcpp::node_interfaces::OnSetParametersCallbackHandle>
+      param_callback_handle_;
 
   liboculus::IoServiceThread io_srv_;
   liboculus::StatusRx status_rx_;
   PublishingDataRx data_rx_;
 
-  rclcpp::Publisher<marine_acoustic_msgs::msg::ProjectedSonarImage>::SharedPtr imaging_sonar_pub_;
+  rclcpp::Publisher<marine_acoustic_msgs::msg::ProjectedSonarImage>::SharedPtr
+      imaging_sonar_pub_;
 
   std::string ip_address_;
   std::string frame_id_;
@@ -60,4 +62,4 @@ class OculusDriver : public rclcpp::Node {
   liboculus::SonarConfiguration sonar_config_;
 };
 
-}  // namespace oculus_sonar_driver
+} // namespace oculus_sonar_driver

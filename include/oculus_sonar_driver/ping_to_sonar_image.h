@@ -22,8 +22,8 @@ namespace oculus_sonar_driver {
 //
 // \todo Currently has no way to indicate failure...
 template <typename PingT>
-marine_acoustic_msgs::msg::ProjectedSonarImage pingToSonarImage(
-    const liboculus::SimplePingResult<PingT> &ping) {
+marine_acoustic_msgs::msg::ProjectedSonarImage
+pingToSonarImage(const liboculus::SimplePingResult<PingT> &ping) {
   marine_acoustic_msgs::msg::ProjectedSonarImage sonar_image;
 
   sonar_image.ping_info.frequency = ping.ping()->frequency;
@@ -57,13 +57,16 @@ marine_acoustic_msgs::msg::ProjectedSonarImage pingToSonarImage(
     sonar_image.ping_info.tx_beamwidths = std::vector<float>(
         num_bearings, liboculus::Oculus_1200MHz::ElevationBeamwidthRad);
   } else {
-    RCLCPP_ERROR(rclcpp::get_logger("ping_to_sonar_image"), "Unsupported frequency received from oculus: %d. Not publishing ProjectedSonarImage", sonar_image.ping_info.frequency);
+    RCLCPP_ERROR(rclcpp::get_logger("ping_to_sonar_image"),
+                 "Unsupported frequency received from oculus: %d. Not "
+                 "publishing ProjectedSonarImage",
+                 sonar_image.ping_info.frequency);
   }
 
   sonar_image.beam_directions.resize(num_bearings);
   for (unsigned int idx = 0; idx < num_bearings; idx++) {
     float az = ping.bearings().at_rad(idx);
-    sonar_image.beam_directions[idx].x = 0.0;  // Assuming elevation is 0
+    sonar_image.beam_directions[idx].x = 0.0; // Assuming elevation is 0
     sonar_image.beam_directions[idx].y = -1 * sin(az);
     sonar_image.beam_directions[idx].z = cos(az);
   }
@@ -94,7 +97,8 @@ marine_acoustic_msgs::msg::ProjectedSonarImage pingToSonarImage(
   } else if (ping.dataSize() == 4) {
     sonar_image.image.dtype = sonar_image.image.DTYPE_UINT32;
   } else {
-    RCLCPP_ERROR(rclcpp::get_logger("ping_to_sonar_image"), "Unrecognized data size: %d", ping.dataSize());
+    RCLCPP_ERROR(rclcpp::get_logger("ping_to_sonar_image"),
+                 "Unrecognized data size: %d", ping.dataSize());
   }
 
   sonar_image.image.beam_count = num_bearings;
@@ -123,4 +127,4 @@ marine_acoustic_msgs::msg::ProjectedSonarImage pingToSonarImage(
   return sonar_image;
 }
 
-}  // namespace oculus_sonar_driver
+} // namespace oculus_sonar_driver

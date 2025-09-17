@@ -6,7 +6,7 @@
   <maintainer email="amarburg@uw.edu">A. Marburg</maintainer>
   <maintainer email="chrimai@energy.aau.dk">Christian Mai</maintainer>
   <license>BSD</license>
-  
+
   <buildtool_depend>ament_cmake</buildtool_depend>
 
   <depend>rclcpp</depend>
