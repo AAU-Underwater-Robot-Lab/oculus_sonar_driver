@@ -11,5 +11,5 @@ oculus_driver:
     ping_rate: 0  # 0=Normal, 1=High, 2=Highest, 3=Low, 4=Lowest, 5=Standby
     data_size: 1  # 1=8bit, 2=16bit, 4=32bit
     freq_mode: 2  # 1=LowFrequency, 2=HighFrequency
-    ip_address: "192.168.1.111"
+    ip_address: "auto"
     frame_id: "sonar"

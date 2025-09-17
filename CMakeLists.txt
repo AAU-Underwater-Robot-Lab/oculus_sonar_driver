@@ -32,46 +32,35 @@ include_directories(
 )
 include_directories(${CMAKE_SOURCE_DIR}/liboculus)
 
-# Add g3log_ros library directory for linker to find g3log
-link_directories(${CMAKE_INSTALL_PREFIX}/g3log_ros/lib)
-
 # Build the ROS2 node executable only
 add_executable(oculus_driver_node
   src/oculus_driver_node.cpp
 )
 
-target_link_libraries(oculus_driver_node
+target_link_libraries(oculus_driver_node PUBLIC
+  ${marine_acoustic_msgs_TARGETS}
+  ${sensor_msgs_TARGETS}
+  ${std_msgs_TARGETS}
+  g3log_ros::g3log_ros
   liboculus::oculus
+  rclcpp::rclcpp
+  sensor_msgs::sensor_msgs_library
+
+  # Couldn't get this dependency to be automatically passed through g3log_ros
+  # to be fixed later...
   g3log
 )
 
-ament_target_dependencies(oculus_driver_node
-  rclcpp
-  sensor_msgs
-  std_msgs
-  marine_acoustic_msgs
-  g3log_ros
-  liboculus
-)
-
-# Install the node executable
-install(TARGETS oculus_driver_node
-  ARCHIVE DESTINATION lib
-  LIBRARY DESTINATION lib
-  RUNTIME DESTINATION bin
+install(
+  TARGETS oculus_driver_node
+  RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/${PROJECT_NAME}
+  LIBRARY DESTINATION ${CMAKE_INSTALL_PREFIX}/lib
+  ARCHIVE DESTINATION ${CMAKE_INSTALL_PREFIX}/lib
 )
 
 # Install launch and config files
-install(DIRECTORY launch/
-  DESTINATION share/${PROJECT_NAME}/launch
-)
-install(DIRECTORY config/
-  DESTINATION share/${PROJECT_NAME}/config
-)
-
-# Install headers, but exclude ping_to_simple_ping_result_msg.h
-install(DIRECTORY include/
-  DESTINATION include/
+install(DIRECTORY launch config
+  DESTINATION share/${PROJECT_NAME}/
 )
 
 # Export package
