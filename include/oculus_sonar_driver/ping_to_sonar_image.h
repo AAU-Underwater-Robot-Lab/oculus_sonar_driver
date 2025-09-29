@@ -58,7 +58,7 @@ pingToSonarImage(const liboculus::SimplePingResult<PingT> &ping) {
         num_bearings, liboculus::Oculus_1200MHz::ElevationBeamwidthRad);
   } else {
     RCLCPP_ERROR(rclcpp::get_logger("ping_to_sonar_image"),
-                 "Unsupported frequency received from oculus: %d. Not "
+                 "Unsupported frequency received from oculus: %lf. Not "
                  "publishing ProjectedSonarImage",
                  sonar_image.ping_info.frequency);
   }
