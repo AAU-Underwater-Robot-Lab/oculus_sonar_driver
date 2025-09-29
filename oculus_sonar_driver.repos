@@ -3,25 +3,28 @@ repositories:
   apl_msgs:
     type: git
     url: https://gitlab.com/apl-ocean-engineering/apl_msgs.git
-    version: main
+    version: dev/hybrid_ros1_ros2
 
   blueprint_oculus_msgs:
     type: git
     url: https://gitlab.com/apl-ocean-engineering/blueprint_oculus_msgs.git
-    version: main
+    version: dev/hybrid_ros1_ros2
 
   g3log_ros:
     type: git
     url: https://gitlab.com/apl-ocean-engineering/g3log_ros.git
     version: ros2
+
   liboculus:
     type: git
     url: https://github.com/apl-ocean-engineering/liboculus.git
-    version: main
+    version: dev/hybrid_ros1_ros2
+
   marine_msgs:
     type: git
     url: https://github.com/apl-ocean-engineering/marine_msgs
     version: ros2
+
   sonar_image_proc:
     type: git
     url: https://github.com/apl-ocean-engineering/sonar_image_proc.git
