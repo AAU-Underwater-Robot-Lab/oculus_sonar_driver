@@ -18,12 +18,8 @@ using liboculus::SimplePingResultV1;
 using liboculus::SimplePingResultV2;
 
 OculusDriver::OculusDriver()
-    : Nodelet(),
-      io_srv_(),
-      data_rx_(io_srv_.context()),
-      status_rx_(io_srv_.context()),
-      sonar_config_(),
-      reconfigure_server_() {}
+    : Nodelet(), io_srv_(), data_rx_(io_srv_.context()),
+      status_rx_(io_srv_.context()), sonar_config_(), reconfigure_server_() {}
 
 OculusDriver::~OculusDriver() {
   io_srv_.stop();
@@ -76,7 +72,8 @@ void OculusDriver::onInit() {
     NODELET_INFO_STREAM("Attempting to auto-detect sonar");
     status_rx_.setCallback(
         [&](const liboculus::SonarStatus &status, bool is_valid) {
-          if (!is_valid || data_rx_.isConnected()) return;
+          if (!is_valid || data_rx_.isConnected())
+            return;
           NODELET_WARN_STREAM("Auto-detected IP:" << status.ipAddr());
           data_rx_.connect(status.ipAddr());
         });
@@ -108,39 +105,39 @@ void OculusDriver::configCallback(
                   << config.ping_rate << "): "
                   << liboculus::PingRateToHz(config.ping_rate) << " Hz");
   switch (config.ping_rate) {
-    case OculusSonar_Normal:
-      sonar_config_.setPingRate(pingRateNormal);
-      break;
-    case OculusSonar_High:
-      sonar_config_.setPingRate(pingRateHigh);
-      break;
-    case OculusSonar_Highest:
-      sonar_config_.setPingRate(pingRateHighest);
-      break;
-    case OculusSonar_Low:
-      sonar_config_.setPingRate(pingRateLow);
-      break;
-    case OculusSonar_Lowest:
-      sonar_config_.setPingRate(pingRateLowest);
-      break;
-    case OculusSonar_Standby:
-      sonar_config_.setPingRate(pingRateStandby);
-      break;
-    default:
-      ROS_WARN_STREAM("Unknown ping rate " << config.ping_rate);
+  case OculusSonar_Normal:
+    sonar_config_.setPingRate(pingRateNormal);
+    break;
+  case OculusSonar_High:
+    sonar_config_.setPingRate(pingRateHigh);
+    break;
+  case OculusSonar_Highest:
+    sonar_config_.setPingRate(pingRateHighest);
+    break;
+  case OculusSonar_Low:
+    sonar_config_.setPingRate(pingRateLow);
+    break;
+  case OculusSonar_Lowest:
+    sonar_config_.setPingRate(pingRateLowest);
+    break;
+  case OculusSonar_Standby:
+    sonar_config_.setPingRate(pingRateStandby);
+    break;
+  default:
+    ROS_WARN_STREAM("Unknown ping rate " << config.ping_rate);
   }
 
   ROS_INFO_STREAM("Setting freq mode to "
                   << liboculus::FreqModeToString(config.freq_mode));
   switch (config.freq_mode) {
-    case OculusSonar_LowFrequency:
-      sonar_config_.setFreqMode(liboculus::OCULUS_LOW_FREQ);
-      break;
-    case OculusSonar_HighFrequency:
-      sonar_config_.setFreqMode(liboculus::OCULUS_HIGH_FREQ);
-      break;
-    default:
-      ROS_WARN_STREAM("Unknown frequency mode " << config.freq_mode);
+  case OculusSonar_LowFrequency:
+    sonar_config_.setFreqMode(liboculus::OCULUS_LOW_FREQ);
+    break;
+  case OculusSonar_HighFrequency:
+    sonar_config_.setFreqMode(liboculus::OCULUS_HIGH_FREQ);
+    break;
+  default:
+    ROS_WARN_STREAM("Unknown frequency mode " << config.freq_mode);
   }
 
   sonar_config_.sendRangeAsMeters(config.send_range_as_meters)
@@ -158,17 +155,17 @@ void OculusDriver::configCallback(
   // do an explicit mapping
   ROS_INFO_STREAM("config.data_size: " << config.data_size);
   switch (config.data_size) {
-    case OculusSonar_8bit:
-      sonar_config_.setDataSize(dataSize8Bit);
-      break;
-    case OculusSonar_16bit:
-      sonar_config_.setDataSize(dataSize16Bit);
-      break;
-    case OculusSonar_32bit:
-      sonar_config_.setDataSize(dataSize32Bit);
-      break;
-    default:
-      ROS_WARN_STREAM("Unknown data size " << config.data_size);
+  case OculusSonar_8bit:
+    sonar_config_.setDataSize(dataSize8Bit);
+    break;
+  case OculusSonar_16bit:
+    sonar_config_.setDataSize(dataSize16Bit);
+    break;
+  case OculusSonar_32bit:
+    sonar_config_.setDataSize(dataSize32Bit);
+    break;
+  default:
+    ROS_WARN_STREAM("Unknown data size " << config.data_size);
   }
 
   ROS_INFO_STREAM("Setting flags: 0x"
@@ -192,7 +189,7 @@ void OculusDriver::configCallback(
   }
 }
 
-}  // namespace oculus_sonar_driver
+} // namespace oculus_sonar_driver
 
-#include <pluginlib/class_list_macros.h>  // NOLINT
+#include <pluginlib/class_list_macros.h> // NOLINT
 PLUGINLIB_EXPORT_CLASS(oculus_sonar_driver::OculusDriver, nodelet::Nodelet);

@@ -12,7 +12,7 @@
 namespace oculus_sonar_driver {
 
 class PublishingDataRx : public liboculus::DataRx {
- public:
+public:
   explicit PublishingDataRx(
       const liboculus::IoServiceThread::IoContextPtr &iosrv)
       : DataRx(iosrv), count_(0) {}
@@ -31,7 +31,8 @@ class PublishingDataRx : public liboculus::DataRx {
   }
 
   void doPublish(const std::vector<uint8_t> &bytes, uint8_t direction) {
-    if (bytes.size() == 0) return;
+    if (bytes.size() == 0)
+      return;
 
     apl_msgs::RawData raw_msg;
 
@@ -49,4 +50,4 @@ class PublishingDataRx : public liboculus::DataRx {
   unsigned int count_;
 };
 
-}  // namespace oculus_sonar_driver
+} // namespace oculus_sonar_driver

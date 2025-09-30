@@ -31,13 +31,12 @@
 namespace oculus_sonar_driver {
 
 class OculusDriver : public nodelet::Nodelet {
- public:
+public:
   OculusDriver();
   virtual ~OculusDriver();
 
   // Translate SimplePingResult to SonarImage and publish
-  template <typename Ping_t>
-  void pingCallback(const Ping_t &ping) {
+  template <typename Ping_t> void pingCallback(const Ping_t &ping) {
     // Publish message parsed into the image format
     marine_acoustic_msgs::ProjectedSonarImage sonar_msg =
         pingToSonarImage(ping);
@@ -72,7 +71,7 @@ class OculusDriver : public nodelet::Nodelet {
   void configCallback(const oculus_sonar_driver::OculusSonarConfig &config,
                       uint32_t level);
 
- private:
+private:
   // Set up all ROS interfaces and start the sonarClient
   void onInit() override;
 
@@ -95,4 +94,4 @@ class OculusDriver : public nodelet::Nodelet {
   std::shared_ptr<ReconfigureServer> reconfigure_server_;
 };
 
-}  // namespace oculus_sonar_driver
+} // namespace oculus_sonar_driver

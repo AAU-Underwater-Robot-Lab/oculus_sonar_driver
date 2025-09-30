@@ -20,8 +20,8 @@ namespace oculus_sonar_driver {
 //
 // \todo Currently has no way to indicate failure...
 template <typename PingT>
-marine_acoustic_msgs::ProjectedSonarImage pingToSonarImage(
-    const liboculus::SimplePingResult<PingT> &ping) {
+marine_acoustic_msgs::ProjectedSonarImage
+pingToSonarImage(const liboculus::SimplePingResult<PingT> &ping) {
   marine_acoustic_msgs::ProjectedSonarImage sonar_image;
 
   sonar_image.ping_info.frequency = ping.ping()->frequency;
@@ -64,7 +64,7 @@ marine_acoustic_msgs::ProjectedSonarImage pingToSonarImage(
   sonar_image.beam_directions.resize(num_bearings);
   for (unsigned int idx = 0; idx < num_bearings; idx++) {
     float az = ping.bearings().at_rad(idx);
-    sonar_image.beam_directions[idx].x = 0.0;  // Assuming elevation is 0
+    sonar_image.beam_directions[idx].x = 0.0; // Assuming elevation is 0
     sonar_image.beam_directions[idx].y = -1 * sin(az);
     sonar_image.beam_directions[idx].z = cos(az);
   }
@@ -124,4 +124,4 @@ marine_acoustic_msgs::ProjectedSonarImage pingToSonarImage(
   return sonar_image;
 }
 
-}  // namespace oculus_sonar_driver
+} // namespace oculus_sonar_driver

@@ -14,8 +14,8 @@ namespace oculus_sonar_driver {
 //  SimplePingResult and SimplePingResultV2 headers.
 //
 template <typename PingT>
-blueprint_oculus_msgs::OculusSimplePingResultMsg pingToPingResultCommon(
-    const liboculus::SimplePingResult<PingT> &ping) {
+blueprint_oculus_msgs::OculusSimplePingResultMsg
+pingToPingResultCommon(const liboculus::SimplePingResult<PingT> &ping) {
   blueprint_oculus_msgs::OculusSimplePingResultMsg ping_result;
 
   // Fields from OculusMessageHeader
@@ -68,8 +68,8 @@ blueprint_oculus_msgs::OculusSimplePingResultMsg pingToPingResultCommon(
 // potential types (below)
 //
 template <typename PingT>
-blueprint_oculus_msgs::OculusSimplePingResultMsg pingToPingResult(
-    const liboculus::SimplePingResult<PingT> &ping) {
+blueprint_oculus_msgs::OculusSimplePingResultMsg
+pingToPingResult(const liboculus::SimplePingResult<PingT> &ping) {
   return pingToPingResultCommon(ping);
 }
 
@@ -105,4 +105,4 @@ pingToPingResult<OculusSimplePingResult2>(
   return ping_result;
 }
 
-}  // namespace oculus_sonar_driver
+} // namespace oculus_sonar_driver

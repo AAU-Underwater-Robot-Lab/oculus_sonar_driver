@@ -36,7 +36,8 @@ void ReprocessOculusRawData::rawDataCallback(
   ROS_DEBUG_STREAM("Got raw data seq " << raw_data->header.seq);
 
   // Ignore data out
-  if (raw_data->direction != apl_msgs::RawData::DATA_IN) return;
+  if (raw_data->direction != apl_msgs::RawData::DATA_IN)
+    return;
 
   // Check for Oculus header bytes
   if ((raw_data->data[0] != liboculus::PacketHeaderLSB) ||
@@ -83,8 +84,8 @@ void ReprocessOculusRawData::rawDataCallback(
   }
 }
 
-}  // namespace oculus_sonar_driver
+} // namespace oculus_sonar_driver
 
-#include <pluginlib/class_list_macros.h>  // NOLINT
+#include <pluginlib/class_list_macros.h> // NOLINT
 PLUGINLIB_EXPORT_CLASS(oculus_sonar_driver::ReprocessOculusRawData,
                        nodelet::Nodelet);
