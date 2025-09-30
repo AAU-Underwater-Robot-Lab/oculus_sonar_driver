@@ -25,7 +25,7 @@ repositories:
     url: https://github.com/apl-ocean-engineering/marine_msgs
     version: ros2
 
-  sonar_image_proc:
-    type: git
-    url: https://github.com/apl-ocean-engineering/sonar_image_proc.git
-    version: main
+#  sonar_image_proc:
+#    type: git
+#    url: https://github.com/apl-ocean-engineering/sonar_image_proc.git
+#    version: main
