@@ -40,4 +40,4 @@ industrial_ci:
     # bare Ubuntu image
     DOCKER_IMAGE:  ros:$ROS_DISTRO
 
-    UPSTREAM_WORKSPACE: oculus_driver_driver.repos
+    UPSTREAM_WORKSPACE: oculus_sonar_driver.repos
