@@ -39,3 +39,5 @@ industrial_ci:
     # Preferentially use an image with ROS pre-installed rather than a
     # bare Ubuntu image
     DOCKER_IMAGE:  ros:$ROS_DISTRO
+
+    UPSTREAM_WORKSPACE: oculus_driver_driver.repos
