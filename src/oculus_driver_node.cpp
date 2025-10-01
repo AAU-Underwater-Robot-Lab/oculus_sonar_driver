@@ -193,14 +193,5 @@ OculusDriver::configCallback(const std::vector<rclcpp::Parameter> &parameters) {
 
 } // namespace oculus_sonar_driver
 
-// Add main() for ROS2 node
-#include "oculus_sonar_driver/oculus_driver_node.hpp"
-#include "rclcpp/rclcpp.hpp"
-
-int main(int argc, char *argv[]) {
-  rclcpp::init(argc, argv);
-  auto node = std::make_shared<oculus_sonar_driver::OculusDriver>();
-  rclcpp::spin(node);
-  rclcpp::shutdown();
-  return 0;
-}
+#include <rclcpp_components/register_node_macro.hpp>
+RCLCPP_COMPONENTS_REGISTER_NODE(oculus_sonar_driver::OculusDriver)

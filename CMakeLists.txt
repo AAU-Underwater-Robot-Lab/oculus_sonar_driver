@@ -18,6 +18,7 @@ find_package(g3log_ros REQUIRED)
 find_package(liboculus REQUIRED)
 find_package(Boost REQUIRED COMPONENTS system)
 find_package(g3log REQUIRED)
+find_package(rclcpp_components REQUIRED)
 
 # Ensure CMake can find g3log_rosConfig.cmake
 list(APPEND CMAKE_PREFIX_PATH "${CMAKE_INSTALL_PREFIX}/g3log_ros")
@@ -33,10 +34,10 @@ include_directories(
 include_directories(${CMAKE_SOURCE_DIR}/liboculus)
 
 # Build the ROS2 node executable only
-add_executable(oculus_driver_node src/oculus_driver_node.cpp)
+add_library(${PROJECT_NAME}_component SHARED src/oculus_driver_node.cpp)
 
 target_link_libraries(
-    oculus_driver_node
+    ${PROJECT_NAME}_component
     PUBLIC
         ${marine_acoustic_msgs_TARGETS}
         ${sensor_msgs_TARGETS}
@@ -44,17 +45,26 @@ target_link_libraries(
         g3log_ros::g3log_ros
         liboculus::oculus
         rclcpp::rclcpp
+        rclcpp_components::component
         sensor_msgs::sensor_msgs_library
         # Couldn't get this dependency to be automatically passed through g3log_ros
         # to be fixed later...
         g3log
 )
 
+rclcpp_components_register_node(
+    ${PROJECT_NAME}_component
+    PLUGIN "oculus_sonar_driver::OculusDriver"
+    EXECUTABLE oculus_sonar_driver
+)
+
+ament_export_targets(export_${PROJECT_NAME})
 install(
-    TARGETS oculus_driver_node
-    RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/${PROJECT_NAME}
-    LIBRARY DESTINATION ${CMAKE_INSTALL_PREFIX}/lib
-    ARCHIVE DESTINATION ${CMAKE_INSTALL_PREFIX}/lib
+    TARGETS ${PROJECT_NAME}_component
+    EXPORT export_${PROJECT_NAME}
+    ARCHIVE DESTINATION lib
+    LIBRARY DESTINATION lib
+    RUNTIME DESTINATION bin
 )
 
 # Install launch and config files

@@ -1,13 +1,14 @@
 services:
 
   # Development image, mounts this source directory into the image
-  dev:
+  oculus:
     image: oculus_driver:kilted
     build:
       dockerfile: Dockerfile
     tty: true
+    network_mode: host
     volumes:
       - type: bind
         source: ../../
         target: /home/ubuntu/oculus_ws/src
-    command: sleep infinity
+    command: run_zenohd.sh

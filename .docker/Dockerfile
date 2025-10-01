@@ -28,6 +28,7 @@ RUN echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
     && chmod 0440 "/etc/sudoers.d/$USERNAME"
 
 ADD --chmod=755 ros_entrypoint.sh /usr/local/bin/ros_entrypoint.sh
+ADD --chmod=755 run_zenohd.sh /usr/local/bin/run_zenohd.sh
 
 # Create a venv and install
 USER $USERNAME

@@ -9,7 +9,7 @@
   <arg name="data_size" default="8"/>
   <arg name="frame_id" default="oculus"/>
 
-  <node pkg="oculus_sonar_driver" exec="oculus_driver_node" name="oculus_driver" output="screen">
+  <node pkg="oculus_sonar_driver" exec="oculus_sonar_driver" name="oculus_driver" output="screen">
     <param from="$(find-pkg-share oculus_sonar_driver)/config/oculus_params.yaml" />
 
     <param name="range" value="$(var range)"/>
