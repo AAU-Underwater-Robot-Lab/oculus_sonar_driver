@@ -1,13 +1,18 @@
 # oculus_sonar_driver
 
-[![Build Status](https://gitlab.drone.camhd.science/api/badges/apl-ocean-engineering/oculus_sonar_driver/status.svg)](https://gitlab.drone.camhd.science/apl-ocean-engineering/oculus_sonar_driver)
+> [!WARNING]
+>
+> PLEASE NOTE: This is out current development branch, which targets ROS2.  For the previous ROS1 driver,
+> formerly on the `main` branch, see the branch `ros1`
 
-ROS node/nodelet that uses [liboculus](https://github.com/apl-ocean-engineering/liboculus) to interface with a [Blueprint Subsea Oculus imaging sonar](https://www.blueprintsubsea.com/oculus/index.php).
-Currently tested on ROS1 Noetic.
 
-At present we have only tested with the [Oculus M1200d](https://www.blueprintsubsea.com/pages/product.php?PN=BP01042) sonar.
+ROS node/nodelet that uses [liboculus](https://github.com/apl-ocean-engineering/liboculus) to interface with a [Blueprint Subsea Oculus imaging sonar](https://www.blueprintsubsea.com/oculus/index.php).  Currently testing with ROS2 `kilted` and `rolling`
+
+At present we have only tested with the [Oculus M1200d](https://www.blueprintsubsea.com/pages/product.php?PN=BP01042) and M3000d sonars.
 
 ## Contents
+
+> [!WARNING] Documentation below is still for ROS1, will be updated soon.
 
 This package defines the `oculus_sonar/driver` nodelet that interfaces with the sonar
 over ethernet and publishes [`acoustic_msgs::ProjectedSonarImage`](https://github.com/apl-ocean-engineering/hydrographic_msgs/blob/main/acoustic_msgs/msg/ProjectedSonarImage.msg) and
