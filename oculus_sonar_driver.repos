@@ -18,7 +18,7 @@ repositories:
   liboculus:
     type: git
     url: https://github.com/apl-ocean-engineering/liboculus.git
-    version: dev/hybrid_ros1_ros2
+    version: main
 
   marine_msgs:
     type: git
