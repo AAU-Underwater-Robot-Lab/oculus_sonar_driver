@@ -1,5 +1,11 @@
 # oculus_sonar_driver
 
+
+> [!WARNING]
+>
+> PLEASE NOTE: The `main` branch has been renamed to `ros1` as we transition to ROS2.   See the `ros2` branch for the current
+> ROS2 development branch.
+
 [![Build Status](https://gitlab.drone.camhd.science/api/badges/apl-ocean-engineering/oculus_sonar_driver/status.svg)](https://gitlab.drone.camhd.science/apl-ocean-engineering/oculus_sonar_driver)
 
 ROS node/nodelet that uses [liboculus](https://github.com/apl-ocean-engineering/liboculus) to interface with a [Blueprint Subsea Oculus imaging sonar](https://www.blueprintsubsea.com/oculus/index.php).
