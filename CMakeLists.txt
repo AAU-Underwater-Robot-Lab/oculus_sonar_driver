@@ -42,7 +42,7 @@ target_link_libraries(
         ${marine_acoustic_msgs_TARGETS}
         ${sensor_msgs_TARGETS}
         ${std_msgs_TARGETS}
-        g3log_ros::g3log_ros
+        g3log_ros::g3log
         liboculus::oculus
         rclcpp::rclcpp
         rclcpp_components::component

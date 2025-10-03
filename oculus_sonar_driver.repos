@@ -13,7 +13,7 @@ repositories:
   g3log_ros:
     type: git
     url: https://gitlab.com/apl-ocean-engineering/g3log_ros.git
-    version: ros2
+    version: main
 
   liboculus:
     type: git
