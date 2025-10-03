@@ -2,11 +2,10 @@
 
 > [!WARNING]
 >
-> PLEASE NOTE: This is out current development branch, which targets ROS2.  For the previous ROS1 driver,
-> formerly on the `main` branch, see the branch `ros1`
+> PLEASE NOTE: This is our current main working branch, which targets ROS2.  For the previous ROS1 driver, see the  `ros1` branch, which was formerly the `main` barnch
 
 
-ROS node/nodelet that uses [liboculus](https://github.com/apl-ocean-engineering/liboculus) to interface with a [Blueprint Subsea Oculus imaging sonar](https://www.blueprintsubsea.com/oculus/index.php).  Currently testing with ROS2 `kilted` and `rolling`
+ROS composable node that uses [liboculus](https://github.com/apl-ocean-engineering/liboculus) to interface with a [Blueprint Subsea Oculus imaging sonar](https://www.blueprintsubsea.com/oculus/index.php).  Currently testing with ROS2 `kilted` and `rolling`
 
 At present we have only tested with the [Oculus M1200d](https://www.blueprintsubsea.com/pages/product.php?PN=BP01042) and M3000d sonars.
 
@@ -14,44 +13,33 @@ At present we have only tested with the [Oculus M1200d](https://www.blueprintsub
 
 > [!WARNING] Documentation below is still for ROS1, will be updated soon.
 
-This package defines the `oculus_sonar/driver` nodelet that interfaces with the sonar
+This package defines the "oculus_sonar_driver::OculusDriver" node that interfaces with the sonar
 over ethernet and publishes [`acoustic_msgs::ProjectedSonarImage`](https://github.com/apl-ocean-engineering/hydrographic_msgs/blob/main/acoustic_msgs/msg/ProjectedSonarImage.msg) and
 [`apl_msgs::RawData`](https://gitlab.com/apl-ocean-engineering/apl_msgs) messages.
 
-The package also builds a conventional node `oculus_driver` which is a trivial wrapper around a
-`oculus_sonar/driver` nodelet.
+The package also builds a conventional node `oculus_sonar_driver` which is a trivial wrapper around the composable node
 
-** Note that to visualize the data (as a ROS Image) you need to use the [rqt_sonar_image_view]([sonar_image_proc](https://github.com/apl-ocean-engineering/rqt_sonar_image_view) rqt plugin or launch a [sonar_image_proc/draw_sonar](https://github.com/apl-ocean-engineering/sonar_image_proc) node/nodelet.  The `default_ros.launch` launchfile will launch this node if `draw_sonar:=true` is passed to it.
+
+Note we are still porting the `sonar_image_proc` package for sonar data visualization.
 
 ## Installation
 
-  1. Either:
-     1. Use [vcstool](http://wiki.ros.org/vcstool):
-        1. Clone this repo to `<catkin_ws>/src`
-        1. `cd <catkin_src>`
-        1. `vcs import --input oculus_sonar_driver/oculus_sonar_driver.repos`
-     1. Or install dependencies manually. Clone [liboculus](https://github.com/apl-ocean-engineering/liboculus), [hydrographic_msgs](https://github.com/apl-ocean-engineering/hydrographic_msgs.git) and [g3log_ros](https://gitlab.com/apl-ocean-engineering/g3log_ros) to `<catkin_ws>/src`
-  1. Run `catkin_make` or `catkin build` from ``<catkin_ws>``
-  1. Run `source ./devel/setup.bash` from ``<catkin_ws>``
+  1. Use [vcstool](http://wiki.ros.org/vcstool) to install dependencies:
+        1. Clone this repo to `<colcon_ws>/src`
+        2. `vcs import --recursive -i < oculus_sonar_driver/oculus_sonar_driver.repos`
+  2. Install dependencies with rosdep:
+
+```
+cd <colcon_ws>
+rosdep install -i --from-paths src
+```
+
+  1. Run `colcon build`
+  2. Run `source installsetup.bash`
 
 ## Usage
-`roslaunch oculus_sonar_driver default_ros.launch` will start the sonar driver.
-See the comments in [`default_ros.launch`](launch/default_ros.launch) to set sonar parameters at startup.   Sonar params can also be set through dynamic reconfigure (below).
+`ros2 launch oculus_sonar_driver oculus_driver.launch.xml.launch` will start the sonar driver.
 
-## dynamic_reconfigure
-
-The sonar params can be modified on the fly using dynamic reconfigure.  The launchfile [`default_ros.launch`](launch/default_ros.launch) starts the nodes in a nodelet manager `/nodelet_manager`.  The dynamic reconfigure params can be queried as:
-
-```
-$ rosrun dynamic_reconfigure dynparam get /nodelet_manager
-{'send_range_as_meters': True, 'send_gain': True, 'send_simple_return': True, 'gain_assistance': False, 'all_beams': True, 'num_beams': 1, 'gamma': 127, 'ping_rate': 0, 'data_size': 0, 'freq_mode': 2, 'range': 2.0, 'gain': 50.0, 'groups': {'id': 0, 'parent': 0, 'name': 'Default', 'type': '', 'state': True, 'groups': {}, 'parameters': {}, 'send_range_as_meters': True, 'send_gain': True, 'send_simple_return': True, 'gain_assistance': False, 'num_beams': 1, 'all_beams': True, 'range': 2.0, 'gain': 50.0, 'gamma': 127, 'ping_rate': 0, 'data_size': 0, 'freq_mode': 2}}
-```
-
-These params can also be set from the command line.  For example, to enable 32-bit mode:
-
-```
-$ rosrun dynamic_reconfigure dynparam set /nodelet_manager data_size 2
-```
 
 ----
 # A note about sonar resolution
@@ -84,6 +72,11 @@ etc.   This effect seems to be invariant of 256 v 512 beams, and 8/16/32 bit dat
 
 * [marine_acoustic_msgs](https://github.com/apl-ocean-engineering/marine_msgs/tree/main/marine_acoustic_msgs) defines the ROS [ProjectedSonarImage](https://github.com/apl-ocean-engineering/marine_msgs/blob/main/marine_acoustic_msgs/msg/ProjectedSonarImage.msg) message type published by this node.
 * [liboculus](https://github.com/apl-ocean-engineering/liboculus) is the underlying (non-ROS) library which parses handles the Oculus network protocol.  It also includes a Boost::Asio-based network client.
+
+
+Note we are still working to port the following to ROS2:
+
+
 * [sonar_image_proc](https://github.com/apl-ocean-engineering/sonar_image_proc) contains code to postprocess sonar data, including drawing the sonar data to an OpenCV Mat (contains both ROS and non-ROS code).
 * [rqt_sonar_image_view](https://github.com/apl-ocean-engineering/rqt_sonar_image_view) is an Rqt plugin for displaying sonar imagery (uses [sonar_image_proc](https://github.com/apl-ocean-engineering/sonar_image_proc))
 
