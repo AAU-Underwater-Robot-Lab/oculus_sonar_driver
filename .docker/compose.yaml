@@ -1,0 +1,16 @@
+name: oculus_ros1
+
+services:
+
+  # Development image, mounts this source directory into the image
+  oculus:
+    image: oculus_driver:noetic
+    build:
+      dockerfile: Dockerfile
+    tty: true
+    network_mode: host
+    volumes:
+      - type: bind
+        source: ../../
+        target: /home/ubuntu/oculus_ws/src
+    command: sleep infinity

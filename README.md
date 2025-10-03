@@ -3,12 +3,10 @@
 
 > [!WARNING]
 >
-> PLEASE NOTE: The `main` branch has been renamed to `ros1` as we transition to ROS2.   See the `ros2` branch for the current
-> ROS2 development branch.
+> PLEASE NOTE: This branch, formerly `main`, has been renamed to `ros1` as we transition to ROS2.   See the `ros2` branch for our current, ROS2 development branch.
 
-[![Build Status](https://gitlab.drone.camhd.science/api/badges/apl-ocean-engineering/oculus_sonar_driver/status.svg)](https://gitlab.drone.camhd.science/apl-ocean-engineering/oculus_sonar_driver)
+A ROS node/nodelet that uses [liboculus](https://github.com/apl-ocean-engineering/liboculus) to interface with a [Blueprint Subsea Oculus imaging sonar](https://www.blueprintsubsea.com/oculus/index.php).
 
-ROS node/nodelet that uses [liboculus](https://github.com/apl-ocean-engineering/liboculus) to interface with a [Blueprint Subsea Oculus imaging sonar](https://www.blueprintsubsea.com/oculus/index.php).
 Currently tested on ROS1 Noetic.
 
 At present we have only tested with the [Oculus M1200d](https://www.blueprintsubsea.com/pages/product.php?PN=BP01042) sonar.
@@ -19,21 +17,24 @@ This package defines the `oculus_sonar/driver` nodelet that interfaces with the 
 over ethernet and publishes [`acoustic_msgs::ProjectedSonarImage`](https://github.com/apl-ocean-engineering/hydrographic_msgs/blob/main/acoustic_msgs/msg/ProjectedSonarImage.msg) and
 [`apl_msgs::RawData`](https://gitlab.com/apl-ocean-engineering/apl_msgs) messages.
 
-The package also builds a conventional node `oculus_driver` which is a trivial wrapper around a
-`oculus_sonar/driver` nodelet.
+The package also builds a conventional node `oculus_driver` which is a trivial wrapper around a `oculus_sonar/driver` nodelet.
 
-** Note that to visualize the data (as a ROS Image) you need to use the [rqt_sonar_image_view]([sonar_image_proc](https://github.com/apl-ocean-engineering/rqt_sonar_image_view) rqt plugin or launch a [sonar_image_proc/draw_sonar](https://github.com/apl-ocean-engineering/sonar_image_proc) node/nodelet.  The `default_ros.launch` launchfile will launch this node if `draw_sonar:=true` is passed to it.
+** Note that to visualize the data (as a ROS Image) you need to use the [rqt_sonar_image_view](https://github.com/apl-ocean-engineering/rqt_sonar_image_view) rqt plugin or launch a [sonar_image_proc/draw_sonar](https://github.com/apl-ocean-engineering/sonar_image_proc) node.  The `default_ros.launch` launchfile will launch this node if `draw_sonar:=true` is passed to it.
 
 ## Installation
 
-  1. Either:
-     1. Use [vcstool](http://wiki.ros.org/vcstool):
-        1. Clone this repo to `<catkin_ws>/src`
-        1. `cd <catkin_src>`
-        1. `vcs import --input oculus_sonar_driver/oculus_sonar_driver.repos`
-     1. Or install dependencies manually. Clone [liboculus](https://github.com/apl-ocean-engineering/liboculus), [hydrographic_msgs](https://github.com/apl-ocean-engineering/hydrographic_msgs.git) and [g3log_ros](https://gitlab.com/apl-ocean-engineering/g3log_ros) to `<catkin_ws>/src`
-  1. Run `catkin_make` or `catkin build` from ``<catkin_ws>``
-  1. Run `source ./devel/setup.bash` from ``<catkin_ws>``
+  1.  Use [vcstool](http://wiki.ros.org/vcstool) to install depedencies:
+    1. Clone this repo to `<catkin_ws>/src`
+    2. `vcs import --input oculus_sonar_driver/oculus_sonar_driver.repos`
+  2. Install system dependencies with `rosdep`:
+
+```
+cd <catkin_ws>
+rosdep install -i --from-paths src
+```
+
+  3. Run `catkin_make` or `catkin build` from ``<catkin_ws>``
+  4. Run `source ./devel/setup.bash` from ``<catkin_ws>``
 
 ## Usage
 `roslaunch oculus_sonar_driver default_ros.launch` will start the sonar driver.
