@@ -1,8 +1,9 @@
 cmake_minimum_required(VERSION 3.0.2)
 project(oculus_sonar_driver)
 
-## Compile as C++11, supported in ROS Kinetic and newer
-add_compile_options(-std=c++14)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_compile_options(-std=c++17)
 
 set(OpenCV_DIR /usr/share/OpenCV/)
 
