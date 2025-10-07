@@ -20,19 +20,6 @@ find_package(Boost REQUIRED COMPONENTS system)
 find_package(g3log REQUIRED)
 find_package(rclcpp_components REQUIRED)
 
-# Ensure CMake can find g3log_rosConfig.cmake
-list(APPEND CMAKE_PREFIX_PATH "${CMAKE_INSTALL_PREFIX}/g3log_ros")
-
-# Include headers
-include_directories(
-    include
-    ../liboculus/include
-    ../liboculus/thirdparty
-    ${CMAKE_INSTALL_PREFIX}/include/g3log
-    ${CMAKE_INSTALL_PREFIX}/include
-)
-include_directories(${CMAKE_SOURCE_DIR}/liboculus)
-
 # Build the ROS2 node executable only
 add_library(${PROJECT_NAME}_component SHARED src/oculus_driver_node.cpp)
 
@@ -50,6 +37,14 @@ target_link_libraries(
         # Couldn't get this dependency to be automatically passed through g3log_ros
         # to be fixed later...
         g3log
+)
+
+# Build the ROS2 node executable only
+target_include_directories(
+    ${PROJECT_NAME}_component
+    PUBLIC
+        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+        "$<INSTALL_INTERFACE:include/>"
 )
 
 rclcpp_components_register_node(
