@@ -2,7 +2,11 @@
 // Authors: Aaron Marburg, Laura Lindzey
 // ROS2 port
 
+#include <oculus_sonar_driver/spdlog2ros2.hpp>
+
+#include "liboculus/Logger.h"
 #include "oculus_sonar_driver/oculus_driver_node.hpp"
+#include "oculus_sonar_driver/spdlog_ros2_sink.hpp"
 #include <rcl_interfaces/msg/set_parameters_result.hpp>
 
 namespace oculus_sonar_driver {
@@ -10,7 +14,16 @@ namespace oculus_sonar_driver {
 OculusDriver::OculusDriver(const rclcpp::NodeOptions &options)
     : rclcpp::Node("oculus_driver", options), io_srv_(),
       data_rx_(io_srv_.context()), status_rx_(io_srv_.context()) {
-  setupParameters();
+
+  // Configure spdlog in liboculus
+  auto logger =
+      Spdlog2Ros2Logger_mt("oculus", get_logger().get_child("liboculus"));
+  liboculus::Logger::set_logger(logger);
+
+  param_listener_ = std::make_shared<oculus_sonar_driver::ParamListener>(
+      get_node_parameters_interface());
+  auto params = param_listener_->get_params();
+
   setupPublishers();
 
   // Set up data_rx_ callbacks for SimplePingResultV1 and V2
@@ -25,10 +38,13 @@ OculusDriver::OculusDriver(const rclcpp::NodeOptions &options)
   data_rx_.setOnConnectCallback(
       [this]() { data_rx_.sendSimpleFireMessage(sonar_config_); });
 
+  ip_address_ = params.ip_address;
+
   // Set up raw data publisher if/when available
   // data_rx_.setRawPublisher(raw_data_pub_);
 
   // Handle auto IP detection or direct connect
+  RCLCPP_INFO_STREAM(this->get_logger(), "ip_address " << ip_address_);
   if (ip_address_ == "auto") {
     RCLCPP_INFO(this->get_logger(), "Attempting to auto-detect sonar");
     status_rx_.setCallback(
@@ -44,6 +60,9 @@ OculusDriver::OculusDriver(const rclcpp::NodeOptions &options)
     data_rx_.connect(ip_address_);
   }
 
+  param_listener_->setUserCallback(
+      std::bind(&OculusDriver::configCallback, this, std::placeholders::_1));
+
   io_srv_.start();
 }
 
@@ -52,68 +71,20 @@ OculusDriver::~OculusDriver() {
   io_srv_.join();
 }
 
-void OculusDriver::setupParameters() {
-  this->declare_parameter<bool>("send_range_as_meters", true);
-  this->declare_parameter<bool>("send_gain", true);
-  this->declare_parameter<bool>("send_simple_return", true);
-  this->declare_parameter<bool>("gain_assistance", false);
-
-  // num_beams: 0=256, 1=512 (default 1)
-  this->declare_parameter<int>("num_beams", 1);
-  // range: default 2, min 0, max 40
-  this->declare_parameter<double>("range", 2.0);
-  // gain: default 1, min 1, max 100
-  this->declare_parameter<double>("gain", 1.0);
-  // gamma: default 127, min 0, max 255
-  this->declare_parameter<int>("gamma", 127);
-
-  // ping_rate: 0=Normal, 1=High, 2=Highest, 3=Low, 4=Lowest, 5=Standby (default
-  // 0)
-  this->declare_parameter<int>("ping_rate", 0);
-  // data_size: 1=8bit, 2=16bit, 4=32bit (default 1)
-  this->declare_parameter<int>("data_size", 1);
-  // freq_mode: 1=LowFrequency, 2=HighFrequency (default 2)
-  this->declare_parameter<int>("freq_mode", 2);
-
-  this->declare_parameter<std::string>("ip_address", "192.168.1.111");
-  this->declare_parameter<std::string>("frame_id", "sonar");
-
-  this->get_parameter("ip_address", ip_address_);
-  this->get_parameter("frame_id", frame_id_);
-
-  param_callback_handle_ = this->add_on_set_parameters_callback(
-      [this](const std::vector<rclcpp::Parameter> &params) {
-        return this->configCallback(params);
-      });
-}
-
 void OculusDriver::setupPublishers() {
   imaging_sonar_pub_ =
       this->create_publisher<marine_acoustic_msgs::msg::ProjectedSonarImage>(
           "sonar_image", rclcpp::SensorDataQoS());
 }
 
-rcl_interfaces::msg::SetParametersResult
-OculusDriver::configCallback(const std::vector<rclcpp::Parameter> &parameters) {
-  double range = this->get_parameter("range").as_double();
-  double gain = this->get_parameter("gain").as_double();
-  int gamma = this->get_parameter("gamma").as_int();
-  int ping_rate = this->get_parameter("ping_rate").as_int();
-  int freq_mode = this->get_parameter("freq_mode").as_int();
-  bool send_range_as_meters =
-      this->get_parameter("send_range_as_meters").as_bool();
-  bool send_gain = this->get_parameter("send_gain").as_bool();
-  bool send_simple_return = this->get_parameter("send_simple_return").as_bool();
-  bool gain_assistance = this->get_parameter("gain_assistance").as_bool();
-  int num_beams = this->get_parameter("num_beams").as_int();
-  int data_size = this->get_parameter("data_size").as_int();
+void OculusDriver::configCallback(const oculus_sonar_driver::Params &params) {
 
-  sonar_config_.setRange(range);
-  sonar_config_.setGainPercent(gain);
-  sonar_config_.setGamma(gamma);
+  sonar_config_.setRange(params.range);
+  sonar_config_.setGainPercent(params.gain);
+  sonar_config_.setGamma(params.gamma);
 
   // Map ping_rate to liboculus enums
-  switch (ping_rate) {
+  switch (params.ping_rate) {
   case 0:
     sonar_config_.setPingRate(pingRateNormal);
     break;
@@ -133,11 +104,11 @@ OculusDriver::configCallback(const std::vector<rclcpp::Parameter> &parameters) {
     sonar_config_.setPingRate(pingRateStandby);
     break;
   default:
-    RCLCPP_WARN(this->get_logger(), "Unknown ping rate %d", ping_rate);
+    RCLCPP_WARN(this->get_logger(), "Unknown ping rate %ld", params.ping_rate);
   }
 
   // Map freq_mode to liboculus enums
-  switch (freq_mode) {
+  switch (params.freq_mode) {
   case 1:
     sonar_config_.setFreqMode(liboculus::OCULUS_LOW_FREQ);
     break;
@@ -145,23 +116,24 @@ OculusDriver::configCallback(const std::vector<rclcpp::Parameter> &parameters) {
     sonar_config_.setFreqMode(liboculus::OCULUS_HIGH_FREQ);
     break;
   default:
-    RCLCPP_WARN(this->get_logger(), "Unknown frequency mode %d", freq_mode);
+    RCLCPP_WARN(this->get_logger(), "Unknown frequency mode %ld",
+                params.freq_mode);
   }
 
-  sonar_config_.sendRangeAsMeters(send_range_as_meters)
-      .setSendGain(send_gain)
-      .setSimpleReturn(send_simple_return)
-      .setGainAssistance(gain_assistance);
+  sonar_config_.sendRangeAsMeters(params.send_range_as_meters)
+      .setSendGain(params.send_gain)
+      .setSimpleReturn(params.send_simple_return)
+      .setGainAssistance(params.gain_assistance);
 
   // num_beams: 0=256, 1=512
-  if (num_beams == 0) {
+  if (params.num_beams == 0) {
     sonar_config_.use256Beams();
   } else {
     sonar_config_.use512Beams();
   }
 
   // data_size: 1=8bit, 2=16bit, 4=32bit
-  switch (data_size) {
+  switch (params.data_size) {
   case 1:
     sonar_config_.setDataSize(dataSize8Bit);
     break;
@@ -172,18 +144,13 @@ OculusDriver::configCallback(const std::vector<rclcpp::Parameter> &parameters) {
     sonar_config_.setDataSize(dataSize32Bit);
     break;
   default:
-    RCLCPP_WARN(this->get_logger(), "Unknown data size %d", data_size);
+    RCLCPP_WARN(this->get_logger(), "Unknown data size %ld", params.data_size);
   }
 
   // Update the sonar with new params
   if (data_rx_.isConnected()) {
     data_rx_.sendSimpleFireMessage(sonar_config_);
   }
-
-  rcl_interfaces::msg::SetParametersResult result;
-  result.successful = true;
-  result.reason = "";
-  return result;
 }
 
 // Explicit template instantiation if needed

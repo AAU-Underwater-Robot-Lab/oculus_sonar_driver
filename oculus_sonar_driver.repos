@@ -10,11 +10,6 @@ repositories:
     url: https://gitlab.com/apl-ocean-engineering/blueprint_oculus_msgs.git
     version: dev/hybrid_ros1_ros2
 
-  g3log_ros:
-    type: git
-    url: https://gitlab.com/apl-ocean-engineering/g3log_ros.git
-    version: main
-
   liboculus:
     type: git
     url: https://github.com/apl-ocean-engineering/liboculus.git
