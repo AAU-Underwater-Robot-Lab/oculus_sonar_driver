@@ -3,12 +3,12 @@ repositories:
   apl_msgs:
     type: git
     url: https://gitlab.com/apl-ocean-engineering/apl_msgs.git
-    version: dev/hybrid_ros1_ros2
+    version: main
 
   blueprint_oculus_msgs:
     type: git
     url: https://gitlab.com/apl-ocean-engineering/blueprint_oculus_msgs.git
-    version: dev/hybrid_ros1_ros2
+    version: main
 
   liboculus:
     type: git

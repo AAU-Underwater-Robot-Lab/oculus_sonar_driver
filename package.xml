@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>oculus_sonar_driver</name>
-  <version>0.1.0</version>
+  <version>3.0.0</version>
   <description>ROS2 driver for Oculus sonar devices using liboculus.</description>
   <maintainer email="amarburg@uw.edu">A. Marburg</maintainer>
   <maintainer email="chrimai@energy.aau.dk">Christian Mai</maintainer>
