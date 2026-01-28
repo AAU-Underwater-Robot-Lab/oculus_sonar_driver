@@ -34,9 +34,6 @@ target_link_libraries(
         rclcpp::rclcpp
         rclcpp_components::component
         sensor_msgs::sensor_msgs_library
-        # Couldn't get this dependency to be automatically passed through g3log_ros
-        # to be fixed later...
-        g3log
 )
 
 # Build the ROS2 node executable only
