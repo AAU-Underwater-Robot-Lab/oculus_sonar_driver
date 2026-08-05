@@ -1,4 +1,4 @@
-ARG ROS_DISTRO=kilted
+ARG ROS_DISTRO=rolling
 FROM ros:$ROS_DISTRO
 
 # Install apt packages
@@ -8,12 +8,14 @@ RUN apt-get -q update \
         apt-utils \
         clang \
         git \
+        gosu \
         libboost-all-dev \
         python3-dev \
         python3-pip \
         python3-venv \
+        ros-${ROS_DISTRO}-generate-parameter-library \
+        ros-${ROS_DISTRO}-rmw-zenoh-cpp \
         software-properties-common \
-        gosu \
     && apt-get autoremove -y \
     && apt-get clean -y \
     && rm -rf /var/lib/apt/lists/*

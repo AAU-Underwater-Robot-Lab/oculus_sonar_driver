@@ -25,7 +25,9 @@ industrial_ci:
   parallel:
     matrix:
       - ROS_DISTRO:
+          - jazzy
           - kilted
+          - lyrical
           - rolling
   services:
     - docker:dind
