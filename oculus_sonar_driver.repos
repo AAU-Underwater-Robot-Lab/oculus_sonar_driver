@@ -1,14 +1,17 @@
 repositories:
 
-  apl_msgs:
-    type: git
-    url: https://gitlab.com/apl-ocean-engineering/apl_msgs.git
-    version: main
+# Publishers for these message types have not yet been ported to the
+# ROS2 version
+#
+#  apl_msgs:
+#    type: git
+#    url: https://gitlab.com/apl-ocean-engineering/apl_msgs.git
+#    version: main
 
-  blueprint_oculus_msgs:
-    type: git
-    url: https://gitlab.com/apl-ocean-engineering/blueprint_oculus_msgs.git
-    version: main
+#  blueprint_oculus_msgs:
+#    type: git
+#    url: https://gitlab.com/apl-ocean-engineering/blueprint_oculus_msgs.git
+#    version: main
 
   liboculus:
     type: git

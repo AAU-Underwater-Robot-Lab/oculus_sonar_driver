@@ -7,7 +7,6 @@
 
 #include "liboculus/Constants.h"
 #include "liboculus/SimplePingResult.h"
-// Only keep marine_acoustic_msgs
 #include "marine_acoustic_msgs/msg/projected_sonar_image.hpp"
 
 #include "rclcpp/rclcpp.hpp"
@@ -15,7 +14,7 @@
 namespace oculus_sonar_driver {
 
 // Packs an acoustic_msgs::ProjectedSonarImage from the contents of a
-// SimplePingResult
+// SimplePingResult{V2
 //
 // Calling function is expected to fill in header, as required
 // data is not found in the SimplePingResult.
@@ -27,12 +26,13 @@ pingToSonarImage(const liboculus::SimplePingResult<PingT> &ping) {
   marine_acoustic_msgs::msg::ProjectedSonarImage sonar_image;
 
   sonar_image.ping_info.frequency = ping.ping()->frequency;
+
   // QUESTION(lindzey): Is there a way to find out what sound speed
   //    the Oculus used when computing ranges? I don't like leaving
   //    this as the default value.
-  // sonar_image.ping_info.sound_speed = ????
-  const int num_bearings = ping.ping()->nBeams;
-  const int num_ranges = ping.ping()->nRanges;
+  sonar_image.ping_info.sound_speed = ping.speedOfSoundUsed();
+  const int num_bearings = ping.nBeams();
+  const int num_ranges = ping.nRanges();
 
   // These fields are frequency dependent
   if ((sonar_image.ping_info.frequency > 2900000) &&

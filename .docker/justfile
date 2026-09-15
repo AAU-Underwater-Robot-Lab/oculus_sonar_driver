@@ -1,0 +1,18 @@
+# Show this list of commands
+help:
+    just --list
+
+# Build the odometry docker image (using compose file)
+build:
+    docker compose build
+
+_push:
+    docker compose push oculus
+
+# Launch docker images (does not start sensors automatically)
+up:
+    docker compose up  --remove-orphans -d
+
+# Open a shell in an existing docker compose session
+shell:
+    docker compose exec oculus /usr/local/bin/ros_entrypoint.sh bash

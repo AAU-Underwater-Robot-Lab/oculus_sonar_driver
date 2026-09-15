@@ -25,14 +25,13 @@ ARG USERNAME=ubuntu
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID
 
-# All sudo without password
+# Allow sudo without password
 RUN echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
     && chmod 0440 "/etc/sudoers.d/$USERNAME"
 
 ADD --chmod=755 ros_entrypoint.sh /usr/local/bin/ros_entrypoint.sh
-ADD --chmod=755 run_zenohd.sh /usr/local/bin/run_zenohd.sh
+ADD --chmod=755 run_zenohd_if_needed.sh /usr/local/bin/run_zenohd_if_needed.sh
 
-# Create a venv and install
 USER $USERNAME
 WORKDIR /home/$USERNAME
 
@@ -44,5 +43,5 @@ RUN echo "source /opt/ros/${ROS_DISTRO}/setup.bash\n" >> /home/$USERNAME/.bashrc
 ENV USER_WORKSPACE=/home/$USERNAME/oculus_ws
 WORKDIR $USER_WORKSPACE
 
-
 ENTRYPOINT ["/usr/local/bin/ros_entrypoint.sh"]
+CMD ["/usr/local/bin/run_zenohd_if_needed.sh"]
