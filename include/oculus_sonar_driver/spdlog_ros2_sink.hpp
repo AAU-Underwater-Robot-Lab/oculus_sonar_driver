@@ -4,14 +4,13 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include "spdlog/details/null_mutex.h"
+#include "spdlog/pattern_formatter.h"
 #include "spdlog/sinks/base_sink.h"
 #include "spdlog/spdlog.h"
 
 namespace ROS2Spdlog {
 
 std::shared_ptr<spdlog::logger> enable(rclcpp::Logger logger);
-
-}
 
 template <typename Mutex>
 class ROS2SpdlogSink : public spdlog::sinks::base_sink<Mutex> {
@@ -57,8 +56,11 @@ protected:
   void flush_() override { std::cout << std::flush; }
 };
 
-using ROS2SpdlogSink_mt = ROS2SpdlogSink<std::mutex>;
-using ROS2SpdlogSink_st = ROS2SpdlogSink<spdlog::details::null_mutex>;
+} // namespace ROS2Spdlog
+
+using ROS2SpdlogSink_mt = ROS2Spdlog::ROS2SpdlogSink<std::mutex>;
+using ROS2SpdlogSink_st =
+    ROS2Spdlog::ROS2SpdlogSink<spdlog::details::null_mutex>;
 
 // logger factory methods
 template <typename Factory = spdlog::synchronous_factory>

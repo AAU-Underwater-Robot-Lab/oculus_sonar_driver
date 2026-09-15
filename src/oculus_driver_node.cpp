@@ -2,10 +2,8 @@
 // Authors: Aaron Marburg, Laura Lindzey
 // ROS2 port
 
-#include <oculus_sonar_driver/spdlog2ros2.hpp>
-
-#include "liboculus/Logger.h"
 #include "oculus_sonar_driver/oculus_driver_node.hpp"
+#include "liboculus/Logger.h"
 #include "oculus_sonar_driver/spdlog_ros2_sink.hpp"
 #include <rcl_interfaces/msg/set_parameters_result.hpp>
 
@@ -17,14 +15,16 @@ OculusDriver::OculusDriver(const rclcpp::NodeOptions &options)
 
   // Configure spdlog in liboculus
   auto logger =
-      Spdlog2Ros2Logger_mt("oculus", get_logger().get_child("liboculus"));
+      ROS2SpdlogLogger_mt("oculus", get_logger().get_child("liboculus"));
   liboculus::Logger::set_logger(logger);
 
   param_listener_ = std::make_shared<oculus_sonar_driver::ParamListener>(
       get_node_parameters_interface());
   auto params = param_listener_->get_params();
 
-  setupPublishers();
+  imaging_sonar_pub_ =
+      this->create_publisher<marine_acoustic_msgs::msg::ProjectedSonarImage>(
+          "sonar_image", rclcpp::SensorDataQoS());
 
   // Set up data_rx_ callbacks for SimplePingResultV1 and V2
   data_rx_.setCallback<liboculus::SimplePingResultV1>(
@@ -69,12 +69,6 @@ OculusDriver::OculusDriver(const rclcpp::NodeOptions &options)
 OculusDriver::~OculusDriver() {
   io_srv_.stop();
   io_srv_.join();
-}
-
-void OculusDriver::setupPublishers() {
-  imaging_sonar_pub_ =
-      this->create_publisher<marine_acoustic_msgs::msg::ProjectedSonarImage>(
-          "sonar_image", rclcpp::SensorDataQoS());
 }
 
 void OculusDriver::configCallback(const oculus_sonar_driver::Params &params) {
