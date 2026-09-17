@@ -78,7 +78,6 @@ void OculusDriver::setupPublishers() {
 }
 
 void OculusDriver::configCallback(const oculus_sonar_driver::Params &params) {
-
   sonar_config_.setRange(params.range);
   sonar_config_.setGainPercent(params.gain);
   sonar_config_.setGamma(params.gamma);
@@ -124,6 +123,12 @@ void OculusDriver::configCallback(const oculus_sonar_driver::Params &params) {
       .setSendGain(params.send_gain)
       .setSimpleReturn(params.send_simple_return)
       .setGainAssistance(params.gain_assistance);
+
+  if (params.salinity_ppt >= 0.0) {
+    sonar_config_.setSalinity(params.salinity_ppt).setSpeedOfSound(0.0);
+  } else {
+    sonar_config_.setSalinity(-1).setSpeedOfSound(params.speed_of_sound_ms);
+  }
 
   // num_beams: 0=256, 1=512
   if (params.num_beams == 0) {

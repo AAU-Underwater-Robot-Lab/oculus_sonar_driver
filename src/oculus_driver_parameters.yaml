@@ -47,6 +47,20 @@ oculus_sonar_driver:
     validation:
       bounds<>: [0,255]
 
+  salinity_ppt:
+    type: double
+    default_value: -1.0
+    description: "Salinity in parts per thousand.  If >= 0, this overrides speed_of_sound_ms."
+    validation:
+      bounds<>: [-1.0, 50.0]
+
+  speed_of_sound_ms:
+    type: double
+    default_value: 1500.0
+    description: "Speed of sound in m/s.  If salinity_ppt >= 0, this is ignored."
+    validation:
+      bounds<>: [1000.0,2000.0]
+
   ping_rate:
     type: int
     default_value: 0
